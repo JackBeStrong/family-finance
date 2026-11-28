@@ -212,8 +212,10 @@ async def scrape_westpac(headless: bool = True, slow_mo: int = 0) -> bool:
             logger.info("Password entered")
             
             # Step 4: Click Sign in button
+            # Target by id: since Nov 2026 the page also has a "Sign in with passkey"
+            # button (#signinwithpasskey), so a role/name match is ambiguous.
             logger.info("Step 4: Clicking Sign in...")
-            sign_in_button = page.get_by_role("button", name="Sign in")
+            sign_in_button = page.locator("#signin")
             await sign_in_button.click()
             logger.info("Sign in clicked")
             
