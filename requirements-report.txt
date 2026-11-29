@@ -1,5 +1,5 @@
 # Report Generator Dependencies
 mcp-agent[anthropic]>=0.2.6
-mcp[cli]>=1.2.0  # For Streamable HTTP client
+mcp[cli]>=1.2.0,<2  # For Streamable HTTP client; 2.x removed FastMCP APIs
 markdown>=3.5.0
 python-dateutil>=2.8.0

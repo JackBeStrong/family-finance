@@ -1,10 +1,10 @@
 # Family Finance MCP Server Dependencies
 
 # MCP SDK for Python (1.2+ for Streamable HTTP transport)
-mcp[cli]>=1.2.0
+mcp[cli]>=1.2.0,<2  # 2.x removed mcp.server.fastmcp
 
 # Database ORM with connection pooling
-sqlalchemy>=2.0.0
+sqlalchemy>=2.0.0,<2.1  # 2.1 defaults postgresql:// to psycopg v3; we ship psycopg2
 
 # PostgreSQL driver (used by SQLAlchemy)
 psycopg2-binary>=2.9.0
