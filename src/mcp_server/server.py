@@ -748,7 +748,7 @@ def get_table_schema(table_name: str = "transactions") -> dict:
             SELECT a.attname
             FROM pg_index i
             JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = ANY(i.indkey)
-            WHERE i.indrelid = :table_name::regclass AND i.indisprimary
+            WHERE i.indrelid = CAST(:table_name AS regclass) AND i.indisprimary
         """), {"table_name": table_name}).fetchall()]
         
         # Get index information

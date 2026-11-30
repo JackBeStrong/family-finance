@@ -33,6 +33,7 @@ from calendar import monthrange
 from mcp_agent.app import MCPApp
 from mcp_agent.agents.agent import Agent
 from mcp_agent.workflows.llm.augmented_llm_anthropic import AnthropicAugmentedLLM
+from mcp_agent.workflows.llm.augmented_llm import RequestParams
 from mcp_agent.config import Settings, get_settings
 
 from .email_sender import send_report_email
@@ -43,6 +44,13 @@ logging.basicConfig(
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )
 logger = logging.getLogger(__name__)
+
+# Output token cap per Claude response. mcp-agent's RequestParams defaults to 2048, and
+# `anthropic.default_request_params` in mcp_agent.config.yaml is silently ignored
+# (AnthropicSettings has no such field), so it must be passed per call. 2048 cut off
+# Part 1 mid-response (stop_reason=max_tokens) on 2026-12-01.
+# Kept at 16000 (not 64000) so the non-streaming Anthropic SDK call doesn't reject it as "too long".
+REPORT_MAX_TOKENS = int(os.environ.get("REPORT_MAX_TOKENS", "16000"))
 
 # Get IBKR Flex Query ID from environment (default to the configured query)
 IBKR_FLEX_QUERY_ID = os.environ.get("IBKR_FLEX_QUERY_ID", "1359561")
@@ -356,7 +364,10 @@ async def generate_report_part(system_prompt: str, user_prompt: str, part_name: 
             
             # Generate the report part
             logger.info(f"Generating {part_name}...")
-            report_part = await llm.generate_str(message=user_prompt)
+            report_part = await llm.generate_str(
+                message=user_prompt,
+                request_params=RequestParams(maxTokens=REPORT_MAX_TOKENS),
+            )
             
             return report_part
 

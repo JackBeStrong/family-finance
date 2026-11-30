@@ -21,8 +21,8 @@ anthropic:
   # claude-sonnet-4-5 was retired 2026-11-30 (API returns 404). Check
   # https://platform.claude.com/docs/en/about-claude/model-deprecations before it happens again.
   default_model: claude-sonnet-5-5
-  default_request_params:
-    max_tokens: 64000
+  # NOTE: max output tokens are NOT set here. mcp-agent ignores `default_request_params`
+  # under `anthropic:`; see REPORT_MAX_TOKENS in src/report_generator/__main__.py.
 
 logger:
   transports: [console]
