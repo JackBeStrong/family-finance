@@ -480,6 +480,12 @@ Keep it concise - no month-over-month comparison needed."""
     part2 = await generate_report_part(SYSTEM_PROMPT_PART2, user_prompt_part2, "part2")
     logger.info(f"Part 2 generated ({len(part2)} chars)")
     
+    # mcp-agent logs LLM API errors (e.g. a retired model -> 404) and returns "",
+    # so an empty part means the LLM call failed. Fail loudly instead of emailing a blank report.
+    empty = [name for name, text in (("part1", part1), ("part2", part2)) if not text.strip()]
+    if empty:
+        raise RuntimeError(f"LLM returned empty output for {', '.join(empty)}; see mcp_agent errors above")
+    
     # Combine the parts
     # Remove the "END OF PART 1" marker if present
     part1_cleaned = re.sub(r'---\s*END OF PART 1.*$', '', part1, flags=re.DOTALL).strip()
